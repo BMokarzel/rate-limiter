@@ -101,61 +101,6 @@ func (r *RedisAgent) InsertToken(ctx context.Context, token string) error {
 	return nil
 }
 
-/*
-func (r *RedisAgent) ValidateIp(ctx context.Context, ip string) error {
-	duration := os.Getenv("TIME_RANGE_OF_REQUESTS")
-
-	durationTime, err := time.ParseDuration(duration)
-	if err != nil {
-		fmt.Printf("Error to parse time range of requests. Error: %s\n", err)
-		return errors.NewInternalServerError()
-	}
-
-	blockDuration := os.Getenv("BLOCK_TIME_RANGE_OF_REQUESTS")
-
-	blockDurationTime, err := time.ParseDuration(blockDuration)
-	if err != nil {
-		fmt.Printf("Error to parse time range of requests. Error: %s\n", err)
-		return errors.NewInternalServerError()
-	}
-
-	max := os.Getenv("MAX_NUMBER_OF_REQUESTS")
-	maxInt, err := strconv.Atoi(max)
-	if err != nil {
-		fmt.Printf("Error to convert max number of requests to integer. Error: %s\n", err)
-		return errors.NewInternalServerError()
-	}
-
-	key := fmt.Sprintf("rl:%s", ip)
-	blockedKey := fmt.Sprintf("blocked:%s", ip)
-
-	nowStr := strconv.FormatInt(time.Now().UnixNano()/int64(time.Millisecond), 10)
-	windowStr := strconv.FormatInt(durationTime.Milliseconds(), 10)
-	maxStr := strconv.Itoa(maxInt)
-	blockTTLStr := strconv.FormatInt(blockDurationTime.Milliseconds(), 10)
-
-	res, err := r.Redis.Eval(ctx, slidingLua,
-		[]string{key, blockedKey},
-		nowStr, windowStr, maxStr, blockTTLStr,
-	).Result()
-	if err != nil {
-		fmt.Printf("Error to get redis data. Error: %s\n", err)
-		return errors.NewInternalServerError()
-	}
-
-	arr, ok := res.([]interface{})
-	if !ok || len(arr) == 0 {
-		return fmt.Errorf("Error to get redis response. Error: %s", err)
-	}
-
-	status := int64(arr[0].(int64))
-	if status == 1 {
-		return nil // permitido
-	}
-	return errors.NewTooManyRequestsError()
-}
-*/
-
 func (r *RedisAgent) ValidateIp(ctx context.Context, ip string) error {
 	duration := os.Getenv("TIME_RANGE_OF_REQUESTS")
 	durationTime, err := time.ParseDuration(duration)
