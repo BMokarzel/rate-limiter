@@ -1,0 +1,44 @@
+---- Introdução ----
+
+O pacote, escrito em golang, possui um objeto chamado RateLimiter. Este objeto aceita qualquer agente que implemente a interface RateLimiterInterface,
+o que permite a customização do projeto para que ele aceite outras ferramentas de armazenamento de dados.
+
+O pacote já implementa o agente Redis, que usa o Redis para o controle dos tokens, das quantidades de requisições feitas
+por cada ip e token e também para o controle de ips bloqueados. O pacote também trabalha com a linguagem lua para garantir
+que não exista problema de concorrência nas chamadas ao Redis.
+
+Para testar o pacote com o agente redis basta criar um client redis em seu projeto, criar um objeto Agent com este client e finalmente criar um objeto
+RateLimiter utilizando o agente redis. A partir disso você consegue utilizar os métodos que este pacote oferece.
+
+---- Configurando variaveis ----
+
+Diversas variaveis do projeto podem ser configuradas para que você personalize o agente Redis já previamente criado neste pacote. Abaixo está a lista
+de variaveis e suas descrições.
+
+	TIME_RANGE_OF_REQUESTS = tempo entre requisições que será analisado pelo rate limiter.
+	MAX_NUMBER_OF_REQUESTS = número máximo de requisições que poderão ser feitas dentro do TIME_RANGE_OF_REQUESTS.
+  BLOCK_TIME_RANGE_OF_REQUESTS =  tempo que um token deverá permanecer bloqueado após exceder o limite de requisições.
+	TOKEN_TIME_RANGE_OF_REQUESTS = tempo entre requisições com o uso de um token válido que será analisado pelo rate limiter.
+	TOKEN_MAX_NUMBER_OF_REQUESTS = número máximo de requisições com o uso de um token válido que poderão ser feitas dentro do TOKEN_TIME_RANGE_OF_REQUESTS.
+
+---- Teste ----
+
+- Antes de iniciar os testes, com o docker aberto, rode o comando abaixo para criar uma instância redis.
+
+docker compose up -d
+
+
+- Dentro da pasta test rodar o comando abaixo
+
+go test -v ./...
+
+- O teste já conta com variaveis de ambiete previamente configuradas para que todos os cenários que precisam ser testados sejam contemplados.
+
+---- Condições testadas ----
+
+- Limite de requisições respeitado
+- Bloqueio de ip após este exceder o limite de requisições
+- Uso de um token válido ignorando o bloqueio por ip
+- Limite de requisições com token respeitado
+- Bloqueio do token após este exceder o limite de requisições
+- Status code 404 quando o token expira ou não é encontrado
